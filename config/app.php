@@ -5,7 +5,7 @@ use Voyager\NutsAndBolts\ServiceProvider;
 return [
     /*
     |--------------------------------------------------------------------------
-    | Application Name and ID
+    | Application Name
     |--------------------------------------------------------------------------
     |
     | This value is the name of your application, which will be used when the
@@ -14,7 +14,20 @@ return [
     |
     */
     'name' => env('APP_NAME', 'Venusian'),
-    'id' => env('APP_ID', 'com.venusian.stargazer'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Application Identifier
+    |--------------------------------------------------------------------------
+    |
+    | Reverse-DNS identity of the app: the macOS bundle identifier, the GTK
+    | application id, the Qt desktop file name. The toolkit drivers read it,
+    | and a packaged build writes the same value, so the window the desktop
+    | sees and the app it installed are one thing.
+    |
+    */
+
+    'id' => env('APP_ID', 'com.venusian.app'),
 
     /*
     |--------------------------------------------------------------------------
@@ -70,21 +83,5 @@ return [
         // Added Service Providers (Do not remove this line)...
     ])->toArray(),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Stargazer Application Configuration
-    |--------------------------------------------------------------------------
-    |
-    | Configure the application
-    */
-    'toolkit_bridge' => env('TOOLKIT_BRIDGE', 'gtk'),
-    // PHP's memory limit for the app, as venusian/build's packaged runtime sets it; a zoomed
-    // original (Webb's are 8000 px across, 170 MB decoded) needs more than PHP's 128M default.
-    'memory_limit' => env('APP_MEMORY_LIMIT', '1024M'),
-    'starting_resolution' => [
-        'width' => 1024,
-        'height' => 768,
-    ],
-    'timezone' => env('APP_TIMEZONE', 'America/New_York'),
 
 ];

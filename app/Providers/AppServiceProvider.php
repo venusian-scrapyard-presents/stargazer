@@ -2,53 +2,39 @@
 
 namespace App\Providers;
 
-use ReflectionException;
-use App\NutsAndBolts\Parallel;
-use App\NutsAndBolts\RateLimit;
+use Voyager\NutsAndBolts\AggregateServiceProvider;
 use Voyager\NutsAndBolts\ServiceProvider;
-use Voyager\Workflows\AsyncRuntimeManager;
 
-class AppServiceProvider extends ServiceProvider
+class AppServiceProvider extends AggregateServiceProvider
 {
-    /**
-     * @throws ReflectionException
-     */
+    protected array $providers = [
+        AppShellServiceProvider::class,
+    ];
+
     public function register(): void
     {
-        ini_set('memory_limit', (string) config('app.memory_limit', '1024M'));
-        $this->loadMainWindowRoutes();
-        $this->registerParallelWorkflowRunner();
+        parent::register();
 
+        // One queue of toasts for the app: every page's <Toast> shows the same one.
+        $this->app->registerSingleton(\App\Toast\Toaster::class, fn () => new \App\Toast\Toaster());
+
+        // One answer to "is there a connection", for the middleware and every page.
+        $this->app->registerSingleton(\App\Network\Connection::class, fn () => new \App\Network\Connection());
+
+        // Prepared the first time the Discover page opens; offline, the next time it opens.
+        $this->app->registerSingleton(\App\Discover\DiscoverContent::class, fn () => \App\Discover\DiscoverContent::prepare());
+
+        // A trackpad pinch zooms the open picture where the toolkit reports it: AppKit.
+        if (config('toolkits.default') === 'appkit') {
+            $this->app->registerSingleton(\App\Zoom\Pinch::class, fn () => new \App\Zoom\Pinch());
+        }
     }
 
     public function boot(): void
     {
-        require_once __DIR__ . "/../../helpers/date.php";
-        $this->recordNasaRateLimits();
-    }
-
-    /**
-     * Every request through the app's Http factory passes the recorder, which keeps the
-     * quota api.nasa.gov reports. The cache is asked per response, so a store switch follows.
-     * @throws ReflectionException
-     */
-    private function recordNasaRateLimits(): void
-    {
-        $limits = new RateLimit(fn () => $this->app->make('cache')->store());
-        $this->app->registerInstance(RateLimit::class, $limits);
-        $this->app->make('http')->globalMiddleware($limits->middleware());
-    }
-
-    /**
-     * @throws ReflectionException
-     */
-    private function registerParallelWorkflowRunner(): void
-    {
-        $this->app->registerSingleton(Parallel::class, fn($app) => Parallel::make());
-    }
-
-    private function loadMainWindowRoutes(): void
-    {
-        require_once __DIR__ . "/../../routes/window.php";
+        // The application menu's Settings item (config/toolkits.php) opens the settings page.
+        $this->app['signals']->listen('menu.clicked.app.settings', static function (): void {
+            \Surface\Toolkits\Presentation::driver()->navigator()->go('/settings');
+        });
     }
 }
