@@ -1,25 +1,13 @@
 {
     "$schema": "https://raw.githubusercontent.com/VenusianPHP/build/main/schema/build.schema.json",
-    "id": "com.venusian.stargazer",
-    "version": "0.10.1",
+    "id": "com.stargazer.app",
+    "entry": "stargazer",
+    "version": "0.11.0",
     "summary": "Play with NASAs APIs",
-    "description": "Browse the Astronomy Picture of the Day by date, in HD when you want it.",
+    "description": "Play with NASAs APIs",
     "author": "Angel Gonzalez <usftechacg@gmail.com>",
     "homepage": "https://github.com/VenusianPHP",
     "license": "GPL-3.0-only",
     "category": "Education",
-    "icon": "art/icon.png",
-    "targets": [
-        "macos-arm64"
-    ],
-    "extensions": [
-        "pecl/parallel",
-        "phpredis/phpredis"
-    ],
-    "env": {
-        "TOOLKIT_BRIDGE": "appkit",
-        "CACHE_STORE": "file",
-        "QUEUE_CONNECTION": "pool",
-        "APP_MEMORY_LIMIT": "512M"
-    }
+    "icon": "art/icon.png"
 }

@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "venusian-scrapyard-presents/stargazer",
+    "name": "venusian/venusian",
     "type": "project",
-    "description": "Venusian framework-powered application that browses the NASA API.",
+    "description": "The skeleton application for the Venusian framework.",
     "keywords": [
         "venusian",
         "framework",
@@ -11,6 +11,7 @@
     "version": "0.10.1",
     "license": "GPL-3.0-only",
     "require": {
+<<<<<<<< Updated upstream:composer.linux-qt.json
         "php": "^8.4|^8.5|^8.6",
         "ext-fb": "*",
         "ext-dom": "*",
@@ -38,6 +39,17 @@
         "jovian/venusian-vulkan": "(0.10.0) - Vulkan/MoltenVK-drawn Graphics",
         "jovian/venusian-sdl3": "(0.10.0) - SDL3-drawn Graphics",
         "jovian/venusian-opengl": "(0.10.0) - OpenGL-drawn Graphics"
+========
+        "php": "~8.4.27||^8.5.12",
+        "jovian/topside-blend2d": "^0.12.0",
+        "jovian/topside-gstreamer": "^0.12.0",
+        "jovian/topside-qt": "^0.12.0",
+        "jovian/topside-yuv": "^0.12.0",
+        "projectsaturnstudios/venusian-stargazer": "0.12.0",
+        "venusian/framework": "^0.12.0",
+        "venusian/probe": "^0.12.0",
+        "venusian/topside": "^0.12.0"
+>>>>>>>> Stashed changes:composer.qt-linux.json
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
@@ -89,6 +101,37 @@
             "pestphp/pest-plugin": true
         }
     },
+<<<<<<<< Updated upstream:composer.linux-qt.json
     "minimum-stability": "dev",
     "prefer-stable": true
+========
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "name": "topside",
+            "type": "path",
+            "url": "../../venusian/topside",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "name": "topside-qt",
+            "type": "path",
+            "url": "../../jovian/topside-qt",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "name": "venusian-stargazer",
+            "type": "path",
+            "url": "../../projectsaturnstudios/venusian-stargazer",
+            "options": {
+                "symlink": true
+            }
+        }
+    ]
+>>>>>>>> Stashed changes:composer.qt-linux.json
 }
