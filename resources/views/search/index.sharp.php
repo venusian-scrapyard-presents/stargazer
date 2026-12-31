@@ -58,6 +58,7 @@
 @endtemplate
 
 @script
+use Closure;
 use Throwable;
 use App\Library\Marks;
 use App\Library\MediaKind;
@@ -66,7 +67,7 @@ use App\Library\MediaLibrary;
 use App\Library\ShowsLibraryItems;
 use App\Lists\LaysOutCards;
 use App\Drawers\DrawerStack;
-use App\Network\Connection;
+use App\Network\LeavesWhenOffline;
 use ProjectSaturnStudios\Stargazer\ImageLibrary\Enums\ImageMediaType;
 
 /** What was searched for. */
@@ -100,6 +101,9 @@ private int $run = 0;
 
 /** The results and their drawers: $items holds the results loaded so far, in NASA's order. */
 use ShowsLibraryItems;
+
+/** With no connection, the offline page takes the results' place. */
+use LeavesWhenOffline;
 
 /** The cards three, two or one to a row by the list's width. */
 use LaysOutCards;
@@ -161,18 +165,12 @@ public function nothing(): string
 }
 
 /**
- * NASA did not answer: with no connection, the results open again, which is the offline
- * page. True when they did.
+ * When NASA did not answer and there is no connection, the results open again, which is the
+ * offline page.
  */
-protected function noAnswer(): bool
+protected function whenAnswered(bool $answered, Closure $then): void
 {
-    if ($this->navigator()->current() !== '/search' || app(Connection::class)->check()) {
-        return false;
-    }
-    $this->window()->setTitle((string) config('main.title'));
-    $this->navigator()->go('/search', ['query' => $this->query, 'kind' => $this->kind]);
-
-    return true;
+    $this->unlessOffline($answered, '/search', $then, ['query' => $this->query, 'kind' => $this->kind]);
 }
 
 /** @return list<ImageMediaType> */
@@ -223,13 +221,14 @@ private function more(): void
             }
 
             // No connection: the results open again, which is the offline page.
-            if ($this->noAnswer()) {
-                return;
-            }
-
-            $this->loading = false;
-            $this->problem = 'NASA’s library could not be searched: '.$error->getMessage();
-            $this->refresh();
+            $this->whenAnswered(false, function () use ($run, $error): void {
+                if ($run !== $this->run) {
+                    return;
+                }
+                $this->loading = false;
+                $this->problem = 'NASA’s library could not be searched: '.$error->getMessage();
+                $this->refresh();
+            });
         },
     );
 }

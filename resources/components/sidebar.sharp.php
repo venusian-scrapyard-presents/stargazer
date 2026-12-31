@@ -8,6 +8,7 @@
         <SidebarItem route="/apod" icon="apod" label="APOD Archive" />
         <SidebarItem route="/space-weather" icon="space-weather" label="Space Weather" :badge="$this->unseenWeather()" />
         <SidebarItem route="/earth" icon="earth" label="Earth" />
+        <SidebarItem route="/worlds" icon="worlds" label="Other Worlds" :badge="$this->settledStars()" />
 
       </Column>
 
@@ -43,6 +44,12 @@ public int $searchKind = 0;
 public function unseenWeather(): int
 {
     return app(\App\SpaceWeather\Following::class)->unseenCount(app(\App\SpaceWeather\Archive::class));
+}
+
+/** How many stars the user measured have been settled since. */
+public function settledStars(): int
+{
+    return app(\App\Worlds\News::class)->count();
 }
 
 public function navigate(string $route): void

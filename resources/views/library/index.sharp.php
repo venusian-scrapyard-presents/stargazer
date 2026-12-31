@@ -54,6 +54,7 @@
 @endtemplate
 
 @script
+use Closure;
 use App\Library\Marks;
 use App\Library\KeptFilter;
 use App\Library\KeptOrder;
@@ -172,9 +173,9 @@ public function nothing(): string
 }
 
 /** The items kept are on disk: what NASA does not answer, the drawer says. */
-protected function noAnswer(): bool
+protected function whenAnswered(bool $answered, Closure $then): void
 {
-    return false;
+    $then();
 }
 
 /** The kept items for the mark, kind and order picked, from the top; their pictures not on disk are fetched. */

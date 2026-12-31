@@ -28,9 +28,11 @@ class LoadSpaceWeather
         // While the app is open DONKI is asked again as often as a report stands for, so what is
         // followed is counted against what has come in since, without a page having to be opened.
         $app->make('event-loop')->every((int) config('space-weather.recheck_minutes') * 60, static function () use ($app): void {
-            if ($app->make(Connection::class)->available()) {
-                $app->make(SpaceWeather::class)->report(static fn () => $app->make(Following::class)->touch());
-            }
+            $app->make(Connection::class)->ask(static function (bool $online) use ($app): void {
+                if ($online) {
+                    $app->make(SpaceWeather::class)->report(static fn () => $app->make(Following::class)->touch());
+                }
+            });
         }, 'space-weather.recheck');
     }
 }

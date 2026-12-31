@@ -47,6 +47,8 @@ final class ApodCatalog
     /**
      * The newest day the hero has a template for (heroTemplate()), a picture's file on disk; null
      * when NASA has none in the days looked at. A video day needs no file: it is played from NASA.
+     * What is not stored is asked of NASA and waited for on the event loop: in a task of the
+     * loop's, or before the loop runs.
      *
      * @throws Offline When the network is needed and there is none.
      */
@@ -64,7 +66,7 @@ final class ApodCatalog
         $recent = $today->modify('-'.(self::int('recent_days') - 1).' days');
         if (! $this->covered($today)) {
             $this->catalog($recent, $today);
-            PersistentVariable::remember(Setting::APOD_CHECKED_AT->value, gmdate(DATE_ATOM));
+            PersistentVariable::remember(Setting::APOD_CHECKED_AT->value, now('UTC')->toAtomString());
         }
         $this->measure($recent, $today);
         $pick = $this->pick($today);
@@ -84,33 +86,20 @@ final class ApodCatalog
         return $pick;
     }
 
-    /**
-     * How the hero lays a day out, or null when it has no place for it:
-     *
-     * - a video NASA serves as a file plays in the split hero;
-     * - a picture at least apod.hero.min_width wide and apod.hero.min_aspect in shape fills the hero;
-     * - anything else is skipped: an embedded player, a smaller or taller picture;
-     * - apod.hero.shows keeps it to videos or to pictures alone.
-     */
+    /** The newest day the hero can show from what is stored, with nothing asked of NASA; null when there is none. */
+    public function storedHero(): ?ApodDay
+    {
+        return ApodDay::query()
+            ->where('date', '<=', $this->today()->format('Y-m-d'))
+            ->orderBy('date', 'desc')
+            ->get()
+            ->first(fn (ApodDay $day): bool => ! is_null($this->heroTemplate($day)) && $this->heroReady($day));
+    }
+
+    /** How the hero lays a day out by config/apod.php, or null when it has no place for it. */
     public function heroTemplate(?ApodDay $day): ?HeroTemplate
     {
-        if (is_null($day)) {
-            return null;
-        }
-
-        $shows = (string) config('apod.hero.shows', 'both');
-
-        if ($day->toPicture()->mediaKind() === 'video') {
-            return $shows === 'image' ? null : HeroTemplate::SPLIT;
-        }
-
-        $fills = $shows !== 'video'
-            && $day->media_type === 'image'
-            && (int) $day->height > 0
-            && $day->width >= self::int('hero.min_width')
-            && $day->width / $day->height >= (float) config('apod.hero.min_aspect');
-
-        return $fills ? HeroTemplate::FULL : null;
+        return is_null($day) ? null : HeroTemplate::for($day, (array) config('apod.hero'));
     }
 
     /** The hero's day needs nothing more: a video, or a picture whose file is on disk. */
@@ -138,7 +127,7 @@ final class ApodCatalog
     {
         $zone = new DateTimeZone((string) PersistentVariable::recall(Setting::TIMEZONE->value, Timezone::fallback()));
 
-        return new DateTimeImmutable('today', $zone);
+        return now($zone)->startOfDay()->toDateTimeImmutable();
     }
 
     /**
@@ -152,7 +141,7 @@ final class ApodCatalog
 
         $checked = PersistentVariable::recall(Setting::APOD_CHECKED_AT->value);
 
-        return is_string($checked) && (time() - strtotime($checked)) < self::int('recheck_minutes') * 60;
+        return is_string($checked) && (now()->getTimestamp() - strtotime($checked)) < self::int('recheck_minutes') * 60;
     }
 
     private function pick(DateTimeImmutable $today): ?ApodDay
@@ -194,7 +183,7 @@ final class ApodCatalog
     }
 
     /**
-     * Before the window opens: the story for $date ready to show, its picture and the
+     * In a task of the loop's, or before the loop runs: the story for $date ready to show, its picture and the
      * pictures of its related days on disk. Asks NASA only for what is missing.
      *
      * @return list<ApodDay> the related days, nearer first
@@ -235,8 +224,7 @@ final class ApodCatalog
     }
 
     /**
-     * While the app runs: the same as prepareStory(), on the event loop, so the window keeps
-     * answering. $done is given the related days once their rows and every picture are in
+     * The same as prepareStory(), for a page that is not in a task. $done is given the related days once their rows and every picture are in
      * (at once, when nothing is missing); with no network it is given what is stored. Its
      * second argument says whether NASA answered every request: false when one never came
      * back.
@@ -344,7 +332,7 @@ final class ApodCatalog
                 function (iterable $pictures) use (&$left, &$answered, $done, $newest, $span, $today): void {
                     $this->store($pictures);
                     // Asked up to today: today is covered, as heroPicture() records it.
-                    in_array($today, $span, true) && PersistentVariable::remember(Setting::APOD_CHECKED_AT->value, gmdate(DATE_ATOM));
+                    in_array($today, $span, true) && PersistentVariable::remember(Setting::APOD_CHECKED_AT->value, now('UTC')->toAtomString());
                     --$left === 0 && $done($newest(), $answered);
                 },
                 static function () use (&$left, &$answered, $done, $newest): void {
@@ -612,7 +600,7 @@ final class ApodCatalog
     private function catalog(DateTimeImmutable $from, DateTimeImmutable $to): void
     {
         try {
-            $pictures = nasa()->apod()->range($from->format('Y-m-d'), $to->format('Y-m-d'))->timeout(self::int('request_seconds'))->get();
+            $pictures = app('event-loop')->await(nasa()->apod()->range($from->format('Y-m-d'), $to->format('Y-m-d'))->timeout(self::int('request_seconds'))->async());
         } catch (Throwable $e) {
             throw Offline::needed('the Astronomy Picture of the Day', $e);
         }
@@ -654,10 +642,10 @@ final class ApodCatalog
         foreach ($days as $day) {
             foreach ((array) config('apod.measure_bytes', [65536]) as $bytes) {
                 try {
-                    $response = app('http')
+                    $response = app('event-loop')->await(app('http')->async()
                         ->timeout(self::int('request_seconds'))
                         ->withHeaders(['Range' => 'bytes=0-'.((int) $bytes - 1)])
-                        ->get((string) $day->hdurl);
+                        ->get((string) $day->hdurl));
                 } catch (Throwable $e) {
                     throw Offline::needed("the picture for {$day->date}", $e);
                 }
@@ -718,10 +706,10 @@ final class ApodCatalog
     private function download(ApodDay $day, int $width): void
     {
         $path = $this->pathFor($day);
-        $part = "{$path}.part";
+        $part = self::partOf($path);
 
         try {
-            $response = app('http')->timeout(self::int('download_seconds'))->sink($part)->get(self::sized($day, $width));
+            $response = app('event-loop')->await(app('http')->async()->timeout(self::int('download_seconds'))->sink($part)->get(self::sized($day, $width)));
         } catch (Throwable $e) {
             @unlink($part);
             throw Offline::needed("the picture for {$day->date}", $e);
@@ -741,7 +729,7 @@ final class ApodCatalog
     private function downloadLater(ApodDay $day, int $width, Closure $then): void
     {
         $path = $this->pathFor($day);
-        $part = "{$path}.part";
+        $part = self::partOf($path);
 
         app('http')->async()->timeout(self::int('download_seconds'))->sink($part)->get(self::sized($day, $width))->then(
             function ($response) use ($day, $part, $path, $then): void {
@@ -753,6 +741,12 @@ final class ApodCatalog
                 $then(false);
             },
         );
+    }
+
+    /** Where a download of $path is written until it is whole: its own file, as the hero and a story may fetch one day at once. */
+    private static function partOf(string $path): string
+    {
+        return $path.'.'.bin2hex(random_bytes(4)).'.part';
     }
 
     private function cardPathFor(ApodDay $day): string
@@ -774,17 +768,24 @@ final class ApodCatalog
     }
 
     /**
-     * Keep the file that came in as the day's picture, when it is one; else drop it.
+     * Keep the file that came in as the day's picture, when it is one; else drop it. A wider one
+     * already there stays.
      */
     private function landed(ApodDay $day, bool $ok, string $part, string $path): bool
     {
-        if (! $ok || @getimagesize($part) === false) {
+        $came = $ok ? @getimagesize($part) : false;
+        if ($came === false) {
             @unlink($part);
 
             return false;
         }
 
-        rename($part, $path);
+        $kept = is_file($path) ? @getimagesize($path) : false;
+        if ($kept !== false && $kept[0] > $came[0]) {
+            unlink($part);
+        } else {
+            rename($part, $path);
+        }
         $day->update(['image_path' => $path]);
 
         return true;

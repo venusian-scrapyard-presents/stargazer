@@ -1,83 +1,93 @@
 # Stargazer
 
-A desktop app for exploring NASA's open APIs: the Astronomy Picture of the Day, live Earth imagery, space weather, near-Earth objects and more, in native windows on macOS and Linux.
+A desktop app for looking at what NASA sees today: the picture of the day, the weather coming off the Sun, what is happening on Earth, and the dips in starlight that may be planets nobody has confirmed yet.
 
-Stargazer is written in PHP on the [Venusian](https://venusian.projectsaturnstudios.com/docs) framework. It draws with AppKit on macOS and GTK 4 on Linux, and ships as a single installable package with its own PHP runtime inside.
+![Other Worlds in Stargazer: a planet crossing its star, over the light the TESS telescope recorded](art/screenshots/other-worlds.png)
+
+Stargazer is written in PHP. It is not a web page in a window: the buttons, lists and text fields are your desktop's own, through AppKit on macOS and GTK 4 or Qt 6 on Linux. It is built on [VenusianPHP](https://github.com/VenusianPHP/framework) and its desktop toolkit, [Topside](https://github.com/VenusianPHP/topside).
 
 ## What's inside
 
-| Page | NASA source | What you get |
-| --- | --- | --- |
-| Picture of the Day | APOD | Browse any day's picture or video in a gallery, open it in HD, zoom in, and right-click to download it or open it in its own window |
-| Earth from DSCOVR | EPIC | Full-disc photos of Earth from the DSCOVR satellite, by day |
-| Earth, live (GIBS) | Global Imagery Browse Services | A pannable, zoomable map of recent satellite imagery |
-| Natural Events | EONET | Wildfires, storms, volcanoes and other events drawn over the Blue Marble, coloured by category |
-| Space Weather | DONKI | Flares, coronal mass ejections and storms on a timeline of linked events |
-| Near-Earth Objects | NeoWs | Asteroids passing Earth, with details for any one you pick |
-| InSight | InSight Mars weather | Weather reports from the InSight lander on Mars |
-| Satellite Orbits | TLE | Two-line element sets for Earth-orbiting satellites |
-| Image Library | NASA Image and Video Library | Search NASA's photo and video archive and play results in the app |
-| Tech Transfer | Technology Transfer | NASA patents, software and spinoffs |
+| Page | What you can do |
+|---|---|
+| **Discover** | Open the app on today's picture, the space weather report, and a star with something unexplained crossing it. |
+| **APOD Archive** | Go back through the Astronomy Picture of the Day to June 1995. Go to a date, keep favorites, and read the story behind each one. |
+| **Space Weather** | See whether anything from the Sun is headed for Earth, and what it would affect. Look back through past storms, follow an event to hear what came of it, or change an eruption's values in the simulator and play it out. |
+| **Earth** | See the wildfires, storms, volcanoes and ice under way now, on the whole Earth as NASA's EPIC camera saw it. Open one for the satellite's picture of that place. |
+| **Other Worlds** | Measure a planet yourself, from its star's light. See below. |
+| **My Library** | Keep what you find, with your own notes. The search field looks through NASA's images, videos and audio. |
 
-Settings holds your API key and the hourly request quota NASA reports back, the page Stargazer opens on, and the cache store (file, or a Redis server you point it at).
+![The Earth page: natural events under way, marked on a picture of the whole Earth](art/screenshots/earth.png)
+
+### Measure a planet
+
+When a planet passes in front of its star, the star dims a little. NASA's TESS telescope records that light, and anyone may use it. In Other Worlds you:
+
+1. Mark two dips, to find how often something crosses the star.
+2. Shape the planet that would cast that shadow.
+3. Compare your measurement with what astronomers published, or, if nobody has settled that star yet, say what you think it is.
+
+Stargazer keeps your answer. When astronomers settle a star you measured, the app tells you how you did.
 
 ## Install
 
-Download the package for your machine from the [Releases page](https://github.com/venusian-scrapyard-presents/stargazer/releases):
+Packages are on the [Releases page](https://github.com/venusian-scrapyard-presents/stargazer/releases).
 
-- **macOS on Apple Silicon (macOS 14 or newer):** open the `.dmg` and drag Stargazer into Applications.
-- **Linux on arm64 or x86_64 (Ubuntu 24.04 or newer, Debian 13, Raspberry Pi OS trixie):** install the `.deb` with apt, which pulls in GTK 4 and the other system libraries it needs:
+Stargazer works as soon as it opens, on NASA's shared `DEMO_KEY`. That key allows only a few requests an hour, and the space weather history and following are locked with it. Get a free key of your own at [api.nasa.gov](https://api.nasa.gov) and save it under **Settings → NASA API Key**.
 
-  ```bash
-  sudo apt install ./stargazer_*.deb
-  ```
+## Run it from source
 
-On first launch Stargazer asks for a NASA API key. Sign up for a free one at [api.nasa.gov](https://api.nasa.gov/); the page shows the key as soon as you submit the form. NASA's shared `DEMO_KEY` also works for a quick look, but it allows only 30 requests an hour.
+You need PHP 8.4.27 or newer, or 8.5.12 or newer, with [Composer](https://getcomposer.org) and these extensions for your desktop:
 
-## Run from source
+| Build | Extensions | Composer file |
+|---|---|---|
+| macOS, AppKit | `appkit` `avkit` `mindbrix` `cairo` `freetype` `gstreamer` `yuv` `kqueue` | `composer.json` |
+| Linux, GTK 4 | `gtk` `blend2d` `gstreamer` `yuv` `epoll` | `composer.gtk-linux.json` |
+| Linux, Qt 6 | `qt` `blend2d` `gstreamer` `yuv` `epoll` | `composer.qt-linux.json` |
 
-You need PHP 8.4 or newer, Composer, and the PHP extensions listed under `require` in [composer.json](composer.json). Venusian's own extensions (`fb`, `imgdec`, `rasterize`, `pcurl`, and `appkit` or `gtk`) install with the [Venusian installer](https://github.com/VenusianPHP/installer):
+They come from [php-io-extensions](https://github.com/php-io-extensions):
 
-```bash
-venusian install:ext
-```
+- **macOS:** from the [Homebrew tap](https://github.com/php-io-extensions/homebrew-tap), as in `brew install php-io-extensions/tap/php8.4-appkit`. `mindbrix` installs with [PIE](https://github.com/php/pie): `pie install php-io-extensions/mindbrix`.
+- **Debian and Ubuntu:** from the [APT repository](https://github.com/php-io-extensions/apt), as in `sudo apt install php8.4-gtk`.
 
-`redis` comes from [phpredis](https://github.com/phpredis/phpredis). Stargazer falls back to file caching when no Redis server answers, but the extension itself must be loaded.
+Install them for the same PHP that will run the app. PHP's own `curl`, `mbstring`, `openssl` and `pdo_sqlite` are needed too.
 
-**macOS:**
-
-```bash
-git clone https://github.com/venusian-scrapyard-presents/stargazer.git
-cd stargazer
-cp macos.env.example .env
-composer run setup
-php computer migrate
-php rocket stargazer
-```
-
-**Linux:** `composer.json` and `composer.lock` carry the macOS AppKit bridge; `composer.linux.json` and `composer.linux.lock` are the same set with the GTK bridge. Point Composer at them:
+### macOS
 
 ```bash
 git clone https://github.com/venusian-scrapyard-presents/stargazer.git
 cd stargazer
-cp linux.env.example .env
-COMPOSER=composer.linux.json composer run setup
-php computer migrate
-php rocket stargazer
+composer setup
+php stargazer
 ```
 
-`composer run setup` installs the dependencies, generates `APP_KEY` in your `.env`, and creates the SQLite database that `php computer migrate` fills.
+### Linux
 
-## Build a package
-
-Stargazer packages itself with [venusian/build](https://github.com/VenusianPHP/build). Copy the build manifest for your target over `build.json`, then build:
+Name the Composer file for your toolkit. This is GTK; for Qt, use `composer.qt-linux.json`.
 
 ```bash
-cp macos.build.json build.json   # or linux.build.json
-venusian build
+git clone https://github.com/venusian-scrapyard-presents/stargazer.git
+cd stargazer
+COMPOSER=composer.gtk-linux.json composer setup
 ```
 
-The macOS manifest produces a `.dmg` for `macos-arm64`. The Linux manifest produces a `.deb` each for `linux-arm64` and `linux-x86_64`, and needs Docker on a machine with each target's CPU. The [venusian/build README](https://github.com/VenusianPHP/build#readme) covers requirements, signing, and every manifest key.
+Then change these lines in `.env`, with `qt` in place of `gtk` for Qt:
+
+```dotenv
+UI_TOOLKITS_DEFAULT_LIBRARY=gtk
+DEFAULT_WINDOWING_ENGINE=gtk
+DEFAULT_PAINTING_ENGINE=blend2d
+DEFAULT_IMAGES_ENGINE=blend2d
+MEDIA_PLAYER=gstreamer
+```
+
+```bash
+php stargazer
+```
+
+`composer setup` installs the packages, writes `.env` with a key for the app, and makes an empty SQLite database. Stargazer fills in its tables when it starts.
+
+Start the app from your desktop session. Over SSH, Qt does not get your desktop's theme or icons.
 
 ## Tests
 
@@ -85,12 +95,30 @@ The macOS manifest produces a `.dmg` for `macos-arm64`. The Linux manifest produ
 composer test
 ```
 
+The tests open no window and ask nothing of NASA.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome, and so is using AI to work on them. There is one rule about who opens the pull request: you do. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
+
+## Where the data comes from
+
+| Source | Used for |
+|---|---|
+| [Astronomy Picture of the Day](https://apod.nasa.gov) | Discover, APOD Archive |
+| [DONKI](https://ccmc.gsfc.nasa.gov/tools/DONKI/) | Space Weather |
+| [EONET](https://eonet.gsfc.nasa.gov), [EPIC](https://epic.gsfc.nasa.gov), [GIBS](https://nasa-gibs.github.io/gibs-api-docs/) | Earth |
+| [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu), [MAST](https://mast.stsci.edu) | Other Worlds |
+| [NASA Image and Video Library](https://images.nasa.gov) | Search, My Library |
+
+Some pictures, many of the Astronomy Pictures of the Day among them, belong to the people who took them. Check the credit before you use one.
+
+Stargazer is not affiliated with NASA or endorsed by it.
+
 ## License
 
-Stargazer is free software: you can redistribute it and modify it under the terms of the [GNU General Public License v3.0](LICENSE). Anyone who distributes Stargazer, modified or not, must give recipients the complete source under the same license.
+Copyright (C) 2026 Angel Gonzalez
 
-[LICENSE-EXCEPTION](LICENSE-EXCEPTION) adds a permission under GPL section 7 that lets Stargazer be shipped compiled together with the PHP runtime and its extensions, as the release packages are.
+Stargazer is free software under the [GNU General Public License, version 3](LICENSE), with an [added permission](LICENSE-EXCEPTION) to pass it on combined with PHP and its extensions, as the packages are. Whoever passes it on, changed or not, passes the source on with it under the same terms.
 
-Stargazer uses NASA's public APIs and imagery. It is not affiliated with or endorsed by NASA.
-
-Made by Project Saturn Studios, LLC.
+The icons in `assets/` include some from [Lucide](https://lucide.dev), under [their own license](assets/LICENSE-lucide.txt).

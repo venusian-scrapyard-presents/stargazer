@@ -1,24 +1,25 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "venusian/venusian",
+    "name": "venusian-scrapyard-presents/stargazer",
     "type": "project",
-    "description": "The skeleton application for the Venusian framework.",
+    "description": "Venusian framework-powered application that browses the NASA API.",
     "keywords": [
         "venusian",
         "framework",
         "skeleton"
     ],
-    "license": "MIT",
+    "version": "0.12.0",
+    "license": "GPL-3.0-only",
     "require": {
         "php": "~8.4.27||^8.5.12",
-        "jovian/topside-blend2d": "^0.12.0",
-        "jovian/topside-gstreamer": "^0.12.0",
-        "jovian/topside-gtk": "^0.12.1",
-        "jovian/topside-yuv": "^0.12.0",
-        "projectsaturnstudios/venusian-stargazer": "0.12.0",
-        "venusian/framework": "^0.12.0",
+        "jovian/topside-blend2d": "^0.12.1",
+        "jovian/topside-gstreamer": "^0.12.1",
+        "jovian/topside-gtk": "^0.12.2",
+        "jovian/topside-yuv": "^0.12.1",
+        "projectsaturnstudios/venusian-stargazer": "^0.12.0",
+        "venusian/framework": "^0.12.1",
         "venusian/probe": "^0.12.0",
-        "venusian/topside": "^0.12.0"
+        "venusian/topside": "^0.12.3"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
@@ -75,31 +76,5 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true,
-    "repositories": [
-        {
-            "name": "topside",
-            "type": "path",
-            "url": "../../venusian/topside",
-            "options": {
-                "symlink": true
-            }
-        },
-        {
-            "name": "topside-gtk",
-            "type": "path",
-            "url": "../../jovian/topside-gtk",
-            "options": {
-                "symlink": true
-            }
-        },
-        {
-            "name": "venusian-stargazer",
-            "type": "path",
-            "url": "../../projectsaturnstudios/venusian-stargazer",
-            "options": {
-                "symlink": true
-            }
-        }
-    ]
+    "prefer-stable": true
 }

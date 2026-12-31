@@ -1,0 +1,9 @@
+/* Qt's own scroll bars on Linux are a raised track with arrows. These are a thin handle beside the page. */
+QScrollBar:vertical { background: transparent; border: none; width: 14px; margin: 0; }
+QScrollBar:horizontal { background: transparent; border: none; height: 14px; margin: 0; }
+QScrollBar::handle { background: rgba(255, 255, 255, 40); border-radius: 3px; }
+QScrollBar::handle:hover, QScrollBar::handle:pressed { background: rgba(255, 255, 255, 100); }
+QScrollBar::handle:vertical { min-height: 36px; margin: 0 0 0 8px; }
+QScrollBar::handle:horizontal { min-width: 36px; margin: 8px 0 0 0; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; border: none; background: none; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }

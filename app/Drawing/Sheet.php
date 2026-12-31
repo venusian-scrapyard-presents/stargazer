@@ -21,8 +21,11 @@ use Voyager\Contracts\IOPools\LoopResources\Timer;
  * toolkit cannot show. onSettled() is told the moment either becomes true: what a view waits
  * on before it uncovers the drawing, or lays itself out without one.
  *
- * A sheet's drawings are small, so its painter paints on the event loop, in the app's own
- * process: making it takes no time, where a painting process takes over a second to start.
+ * A small drawing is painted on the event loop, in the app's own process: making its painter takes
+ * no time. One that moves with the pointer, or is large, is painted by a process of its own ($aside):
+ * even an empty picture as wide as a page takes half a frame to paint, and the window must not wait
+ * for it. That process takes a moment to start, which a view covers (onSettled()); nothing waits on
+ * it. A painting library that cannot leave the app's process paints on the loop after all.
  * The painter of a name is made once and kept for the app's life; a sheet whose canvas has
  * gone stops by itself and leaves the painter for the next sheet of that name.
  */
@@ -63,8 +66,14 @@ final class Sheet
     /** @var list<Closure(): void> those of them whose frame has been handed to the painter */
     private array $beingDrawn = [];
 
-    /** @param string $name the painter's name, one for each place a drawing is shown: "space-weather.map" */
-    public function __construct(private readonly string $name)
+    /** The painter is being made ready for the canvas's size, where it paints. */
+    private bool $preparing = false;
+
+    /**
+     * @param string $name the painter's name, one for each place a drawing is shown: "space-weather.map"
+     * @param bool $aside painted by another process, so a frame costs the window next to nothing
+     */
+    public function __construct(private readonly string $name, private readonly bool $aside = false)
     {
         $this->surface = new PixelSurface();
     }
@@ -75,7 +84,7 @@ final class Sheet
      */
     public static function warm(string $name): void
     {
-        $painter = self::painter($name);
+        $painter = self::painter($name, false);
         if (! is_null($painter) && $painter->prepare(new SurfaceGeometry(8, 8, 1.0))) {
             $buffer = new CommandBuffer();
             $buffer->paint(0xFF000000);
@@ -90,7 +99,7 @@ final class Sheet
             return;
         }
 
-        $painter = self::painter($this->name);
+        $painter = self::painter($this->name, $this->aside);
         $painter?->onPainted(function (PaintingFrameResult $frame) use ($painter): void {
             // A frame that failed, was for another size, or was not taken is drawn again.
             if (! $frame->ok || $this->surface->generation() !== $this->preparedFor || ! $this->surface->present($painter)) {
@@ -213,9 +222,23 @@ final class Sheet
         }
     }
 
-    private static function painter(string $name): ?RoutedPainter
+    /** The painter is made ready where it paints, and the picture drawn on the first tick after it is. */
+    private function ready(RoutedPainter $painter, SurfaceGeometry $geometry): void
     {
-        return Painting::painter($name, PaintingRoute::INLINE);
+        [$this->preparing, $generation] = [true, $this->surface->generation()];
+        $painter->preparing($geometry)->then(function (bool $ready) use ($generation): void {
+            $this->preparing = false;
+            if (is_null($this->timer)) {
+                return;
+            }
+            // The painter cannot draw for this canvas: nothing will change that while it is up.
+            $ready ? $this->preparedFor = $generation : $this->refuse();
+        });
+    }
+
+    private static function painter(string $name, bool $aside): ?RoutedPainter
+    {
+        return Painting::painter($name, $aside ? PaintingRoute::PROCESS : PaintingRoute::INLINE);
     }
 
     /** Thirty times a second: draws when the picture changed or the canvas has another size. */
@@ -232,13 +255,13 @@ final class Sheet
         }
         $this->idle = 0;
 
-        $painter = self::painter($this->name);
+        $painter = self::painter($this->name, $this->aside);
         if (is_null($painter)) {
             $this->refuse();
 
             return;
         }
-        if (is_null($this->picture) || $painter->inFlight() || $painter->hasPendingFrame()) {
+        if (is_null($this->picture) || $this->preparing || $painter->inFlight() || $painter->hasPendingFrame()) {
             return;
         }
 
@@ -250,6 +273,11 @@ final class Sheet
 
         // Another sheet of this name may have prepared the painter for its own surface since.
         if ($this->preparedFor !== $this->surface->generation() || $painter->geometry()?->width !== $geometry->width || $painter->geometry()?->height !== $geometry->height) {
+            if ($this->aside) {
+                $this->ready($painter, $geometry);
+
+                return;
+            }
             if (! $painter->prepare($geometry)) {
                 // The painter cannot draw for this canvas: nothing will change that while it is up.
                 $this->refuse();

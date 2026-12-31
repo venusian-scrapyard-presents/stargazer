@@ -32,6 +32,7 @@ return [
         'discover' => device_os_family() == 'linux' ? ['file' => 'sidebar/star.png'] : 'star',
         'apod' => device_os_family() == 'linux' ? ['file' => 'media/image.png'] : 'photo.on.rectangle',
         'earth' => device_os_family() == 'linux' ? ['file' => 'sidebar/earth.png'] : 'globe.americas',
+        'worlds' => device_os_family() == 'linux' ? ['file' => 'sidebar/worlds.png'] : 'smallcircle.filled.circle',
         'neo' => device_os_family() == 'linux' ? ['file' => 'sidebar/crosshair.png'] : 'scope',
         'library' => device_os_family() == 'linux' ? ['file' => 'sidebar/library.png'] : 'books.vertical',
         'space-weather' => device_os_family() == 'linux' ? 'weather-clear-symbolic' : 'sun.max',

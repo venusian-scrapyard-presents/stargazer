@@ -7,8 +7,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | Stargazer is online when this address answers a HEAD request within
-    | the timeout, in seconds. A yes stands for "remember" seconds, so moving
-    | between pages does not ask each time.
+    | the timeout, in seconds. It is asked before the window opens, and after
+    | that on the event loop: a page opens by the last answer, and an answer
+    | older than "remember" seconds is asked for again for the next one.
     |
     */
 

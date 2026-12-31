@@ -2,6 +2,7 @@
 
 namespace App\Library;
 
+use Closure;
 use App\Zoom\Pinch;
 use App\Toast\Toaster;
 use App\Drawers\DrawerStack;
@@ -15,7 +16,7 @@ use ProjectSaturnStudios\Stargazer\ImageLibrary\DataObjects\ImageMetadata;
  * recording, zoom, the favorite, saved and notes marks, details, the original's download, and a
  * tag's search. For a page's script; the page makes $library, $kept and $drawers in its
  * constructor, keeps $run (the list in hand) and the rows on screen ($first, $last), and says
- * what happens when NASA does not answer (noAnswer()). The page lays its cards out with
+ * what happens when NASA does not answer (whenAnswered()). The page lays its cards out with
  * App\Lists\LaysOutCards, which says which row a card is in.
  */
 trait ShowsLibraryItems
@@ -34,10 +35,13 @@ trait ShowsLibraryItems
     private Marks $kept;
 
     /**
-     * NASA did not answer: true when the page has taken over (the search opens the offline page
-     * in its place); false leaves the drawer to say so.
+     * $then runs, at once when NASA $answered; when it did not, the page may take over first (the
+     * search opens the offline page in its place), and $then, which says so in the drawer, does
+     * not run.
+     *
+     * @param Closure(): void $then
      */
-    abstract protected function noAnswer(): bool;
+    abstract protected function whenAnswered(bool $answered, Closure $then): void;
 
     /** A card was clicked: its drawer opens over the page. */
     public function open(string $id): void
@@ -59,11 +63,10 @@ trait ShowsLibraryItems
         // drawer waits on it.
         if ($item->type === ImageMediaType::VIDEO || $item->type === ImageMediaType::AUDIO) {
             $found = function (?string $href, bool $answered) use ($key): void {
-                if (! $answered && $this->noAnswer()) {
-                    return;
-                }
-                $this->drawers->update($key, ['media' => $href, 'playback' => ! is_null($href) ? 'ready' : ($answered ? 'none' : 'unanswered')]);
-                $this->refresh();
+                $this->whenAnswered($answered, function () use ($key, $href, $answered): void {
+                    $this->drawers->update($key, ['media' => $href, 'playback' => ! is_null($href) ? 'ready' : ($answered ? 'none' : 'unanswered')]);
+                    $this->refresh();
+                });
             };
             $item->type === ImageMediaType::VIDEO ? $this->library->video($item, $found) : $this->library->audio($item, $found);
 
@@ -77,13 +80,12 @@ trait ShowsLibraryItems
         // The larger picture comes in on the event loop; the card's preview shows meanwhile, and
         // stays when NASA does not answer.
         $this->library->picture($item, function (?string $file, bool $answered) use ($key): void {
-            if (! $answered && $this->noAnswer()) {
-                return;
-            }
-            if (! is_null($file)) {
-                $this->drawers->update($key, ['picture' => $file]);
-                $this->refresh();
-            }
+            $this->whenAnswered($answered, function () use ($key, $file): void {
+                if (! is_null($file)) {
+                    $this->drawers->update($key, ['picture' => $file]);
+                    $this->refresh();
+                }
+            });
         });
     }
 
@@ -162,11 +164,10 @@ trait ShowsLibraryItems
                 $this->refresh();
             },
             function () use ($key): void {
-                if ($this->noAnswer()) {
-                    return;
-                }
-                $this->drawers->update($key, ['details' => 'failed']);
-                $this->refresh();
+                $this->whenAnswered(false, function () use ($key): void {
+                    $this->drawers->update($key, ['details' => 'failed']);
+                    $this->refresh();
+                });
             },
         );
     }
@@ -183,11 +184,7 @@ trait ShowsLibraryItems
         $toasts = app(Toaster::class);
         $this->library->original($item, function (?string $href, bool $answered) use ($item, $toasts): void {
             if (is_null($href)) {
-                if ($answered) {
-                    $toasts->show('NASA keeps no original of this picture.', 'error');
-                } elseif (! $this->noAnswer()) {
-                    $toasts->show('NASA’s library did not answer.', 'error');
-                }
+                $this->whenAnswered($answered, static fn () => $toasts->show($answered ? 'NASA keeps no original of this picture.' : 'NASA’s library did not answer.', 'error'));
 
                 return;
             }

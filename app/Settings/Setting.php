@@ -16,6 +16,9 @@ enum Setting: string
     /** When NASA was last asked for today's Astronomy Picture of the Day. */
     case APOD_CHECKED_AT = 'apod.checked_at';
 
+    /** When the Exoplanet Archive was last asked what has changed on its list of candidates. */
+    case WORLDS_CHECKED_AT = 'worlds.checked_at';
+
     /** The value a fresh database starts with (config/settings.php); null when it has none. */
     public function fallback(): mixed
     {

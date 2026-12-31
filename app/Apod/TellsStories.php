@@ -6,7 +6,7 @@ use DateTimeImmutable;
 use App\Zoom\Pinch;
 use App\Toast\Toaster;
 use App\Drawers\DrawerStack;
-use App\Network\Connection;
+use App\Network\LeavesWhenOffline;
 use Surface\Contracts\Toolkits\Dialogs\SaveRequest;
 use Surface\Contracts\Toolkits\Mail\Windows\SaveAnswered;
 
@@ -17,6 +17,8 @@ use Surface\Contracts\Toolkits\Mail\Windows\SaveAnswered;
  */
 trait TellsStories
 {
+    use LeavesWhenOffline;
+
     /** The open stories, each holding its day (story), the days shown beside it (related, null while on their way) and its picture's zoom, in percent. */
     public DrawerStack $drawers;
 
@@ -56,13 +58,15 @@ trait TellsStories
         $next = (new DateTimeImmutable($from))->modify(($by < 0 ? '-' : '+').'1 day')->format('Y-m-d');
 
         ApodCatalog::make()->nearest($next, $by, function (?string $date, bool $answered) use ($key, $from, $route): void {
-            $entry = $this->drawers->entry($key);
-            if ((! $answered && $this->offline($route)) || is_null($date) || ! ($entry['open'] ?? false) || $entry['story']->date !== $from) {
-                return;
-            }
+            $this->unlessOffline($answered, $route, function () use ($key, $from, $date): void {
+                $entry = $this->drawers->entry($key);
+                if (is_null($date) || ! ($entry['open'] ?? false) || $entry['story']->date !== $from) {
+                    return;
+                }
 
-            $this->tell($key, $date);
-            $this->refresh();
+                $this->tell($key, $date);
+                $this->refresh();
+            });
         });
     }
 
@@ -135,20 +139,18 @@ trait TellsStories
 
         $route = (string) $this->navigator()->current();
         $catalog->loadStory($date, function (array $related, bool $answered) use ($key, $date, $catalog, $route): void {
-            if (! $answered && $this->offline($route)) {
-                return;
-            }
+            $this->unlessOffline($answered, $route, function () use ($related, $key, $date, $catalog): void {
+                // The drawer may tell another day by now: only its own day's answer counts.
+                if (($this->drawers->entry($key)['story']->date ?? null) !== $date) {
+                    return;
+                }
 
-            // The drawer may tell another day by now: only its own day's answer counts.
-            if (($this->drawers->entry($key)['story']->date ?? null) !== $date) {
-                return;
-            }
-
-            $this->drawers->update($key, [
-                'story' => StoryDay::from($catalog->day($date), $catalog),
-                'related' => array_map(static fn ($day) => StoryDay::from($day, $catalog), $related),
-            ]);
-            $this->refresh();
+                $this->drawers->update($key, [
+                    'story' => StoryDay::from($catalog->day($date), $catalog),
+                    'related' => array_map(static fn ($day) => StoryDay::from($day, $catalog), $related),
+                ]);
+                $this->refresh();
+            });
         });
     }
 
@@ -178,20 +180,5 @@ trait TellsStories
                 $this->refresh();
             }
         });
-    }
-
-    /**
-     * With no connection while $route is still on screen, $route opens again, which is the
-     * offline page; whether it did.
-     */
-    private function offline(string $route): bool
-    {
-        if ($this->navigator()->current() !== $route || app(Connection::class)->check()) {
-            return false;
-        }
-        $this->window()->setTitle((string) config('main.title'));
-        $this->navigator()->go($route);
-
-        return true;
     }
 }

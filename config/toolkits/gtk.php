@@ -32,6 +32,7 @@ return [
         'discover' => ['file' => 'sidebar/star.png'],
         'apod' => 'insert-image-symbolic',
         'earth' => ['file' => 'sidebar/earth.png'],
+        'worlds' => ['file' => 'sidebar/worlds.png'],
         'neo' => ['file' => 'sidebar/crosshair.png'],
         'library' => ['file' => 'sidebar/library.png'],
         'space-weather' => 'weather-clear-symbolic',

@@ -52,7 +52,9 @@ return [
     |
     | Days asked for at once, and how many further back when none of them
     | will do for the hero. 'recheck_minutes' is how long a check stands
-    | while NASA has not published today's day yet.
+    | while NASA has not published today's day yet. 'startup_seconds' is the
+    | longest the window waits for the hero as the app starts; a hero that
+    | takes longer comes in with the window up.
     |
     */
 
@@ -63,6 +65,8 @@ return [
     'recheck_minutes' => 30,
 
     'request_seconds' => 8,
+
+    'startup_seconds' => 4,
 
     /*
     |--------------------------------------------------------------------------

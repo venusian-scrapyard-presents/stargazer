@@ -2,13 +2,11 @@
 
 namespace App\Discover;
 
+use App\Models\ApodDay;
 use App\Apod\ApodCatalog;
-use App\Exceptions\Offline;
 
 /**
- * What the Discover page shows, prepared before the page first renders, so the page has no
- * loading state. Each step adds what one part of the page needs; later content is another
- * step.
+ * What the Discover page shows at its top: the hero's slides. App\Discover\Discover makes it.
  */
 final readonly class DiscoverContent
 {
@@ -18,32 +16,15 @@ final readonly class DiscoverContent
     public function __construct(public array $slides) {}
 
     /**
-     * @throws Offline When the network is needed and there is none.
+     * The hero showing $picture, a click on it opening the story of $latest; with neither, the
+     * hero's words on a plain card.
      */
-    public static function prepare(): self
+    public static function of(ApodCatalog $catalog, ?ApodDay $picture = null, ?ApodDay $latest = null): self
     {
-        return new self(slides: self::heroSlides());
-    }
-
-    /**
-     * @return list<HeroSlide>
-     * @throws Offline
-     */
-    private static function heroSlides(): array
-    {
-        $catalog = ApodCatalog::make();
-        $picture = $catalog->heroPicture();
-
         // A video day is played from NASA's own file; its address may hold spaces.
         $video = $picture?->toPicture()->mediaKind() === 'video' ? str_replace(' ', '%20', (string) $picture->url) : null;
 
-        // The hero opens the newest day's story: its related days and pictures are ready too.
-        $latest = $catalog->latestDay();
-        if (! is_null($latest)) {
-            $catalog->prepareStory($latest->date);
-        }
-
-        return [
+        return new self(slides: [
             new HeroSlide(
                 label: 'ASTRONOMY PICTURE OF THE DAY',
                 title: 'Adventure Awaits',
@@ -53,6 +34,6 @@ final readonly class DiscoverContent
                 video: $video,
                 template: $catalog->heroTemplate($picture) ?? HeroTemplate::FULL,
             ),
-        ];
+        ]);
     }
 }

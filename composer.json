@@ -12,16 +12,16 @@
     "license": "GPL-3.0-only",
     "require": {
         "php": "~8.4.27||^8.5.12",
-        "jovian/topside-appkit": "^0.12.0",
-        "jovian/topside-avkit": "^0.12.0",
-        "jovian/topside-cairo": "^0.12.0",
-        "jovian/topside-gstreamer": "^0.12.0",
-        "jovian/topside-mindbrix": "^0.12.0",
-        "jovian/topside-yuv": "^0.12.0",
-        "projectsaturnstudios/venusian-stargazer": "0.12.0",
-        "venusian/framework": "^0.12.0",
+        "jovian/topside-appkit": "^0.12.1",
+        "jovian/topside-avkit": "^0.12.1",
+        "jovian/topside-cairo": "^0.12.1",
+        "jovian/topside-gstreamer": "^0.12.1",
+        "jovian/topside-mindbrix": "^0.12.2",
+        "jovian/topside-yuv": "^0.12.1",
+        "projectsaturnstudios/venusian-stargazer": "^0.12.0",
+        "venusian/framework": "^0.12.1",
         "venusian/probe": "^0.12.0",
-        "venusian/topside": "^0.12.0"
+        "venusian/topside": "^0.12.3"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",

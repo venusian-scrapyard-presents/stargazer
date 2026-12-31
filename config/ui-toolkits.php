@@ -109,5 +109,8 @@ return [
     | Each package merges its own settings here, under its name.
     |
     */
-    'libraries' => [],
+    'libraries' => [
+        // Qt on Linux draws its own scroll bars; on macOS they are the system's.
+        'qt' => ['stylesheet' => PHP_OS_FAMILY === 'Linux' ? asset_path('qt/stargazer.qss') : null],
+    ],
 ];

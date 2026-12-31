@@ -5,13 +5,12 @@ namespace App\Main\Middleware;
 use Closure;
 use ReflectionException;
 use Surface\Toolkits\View;
-use App\Exceptions\Offline;
 use App\Network\Connection;
 use Surface\Toolkits\Navigation\Visit;
 
 /**
- * A route that needs the network: with no connection, or when its controller finds there is
- * none, the offline page shows in its place. Its Retry opens the same route again.
+ * A route that needs the network: with no connection, by the last answer, the offline page shows
+ * in its place, and opens the route again once there is one.
  */
 final class EnsureOnline
 {
@@ -26,13 +25,7 @@ final class EnsureOnline
             return $this->offline($visit);
         }
 
-        try {
-            return $next($visit);
-        } catch (Offline) {
-            $this->connection->forget();
-
-            return $this->offline($visit);
-        }
+        return $next($visit);
     }
 
     /**

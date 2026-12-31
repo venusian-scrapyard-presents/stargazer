@@ -222,11 +222,13 @@ public function goTo(): void
 
     $this->panel = null;
     $this->catalog->nearest($date, -1, function (?string $found, bool $answered): void {
-        if ((! $answered && $this->offline('/apod')) || is_null($found)) {
-            return;
-        }
-        $this->openStory($found);
-        $this->refresh();
+        $this->unlessOffline($answered, '/apod', function () use ($found): void {
+            if (is_null($found)) {
+                return;
+            }
+            $this->openStory($found);
+            $this->refresh();
+        });
     });
 }
 
@@ -336,7 +338,7 @@ private function loadNext(): void
         }
         $this->loading = false;
         if (! $answered) {
-            $this->offline('/apod') || $this->refresh();
+            $this->unlessOffline(false, '/apod', fn () => $this->refresh());
 
             return;
         }

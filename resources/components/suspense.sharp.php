@@ -29,8 +29,8 @@ public string $label = 'Loading…';
 /** The cover's colour; the card colour when none is given. */
 public ?Color $background = null;
 
-/** The cover's corner radius, as the content's own. */
-public int $radius = 0;
+/** The cover's corner radii, as the content's own: one number, or one to four in CSS order. */
+public int|string $radius = 0;
 
 /** The wait has lasted long enough to say so. */
 public bool $late = false;

@@ -13,6 +13,9 @@ Route::middleware([EnsureOnline::class])->group(function (): void {
     Route::get('/earth', [App\Main\Controllers\EarthController::class, 'index']);
 });
 
+// Its stars come with the app: they are measured with no connection.
+Route::get('/worlds', [App\Main\Controllers\OtherWorldsController::class, 'index']);
+
 // What the user kept is on disk: it opens with no connection.
 Route::get('/library', [App\Main\Controllers\LibraryController::class, 'index']);
 

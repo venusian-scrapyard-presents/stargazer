@@ -24,7 +24,7 @@ return [
             'max_workers' => env('IO_POOLS_PROCESS_WORKERS', 4),
         ],
         'threads' => [
-            'enabled' => false,
+            'enabled' => true,
             'max_workers' => env('IO_POOLS_THREAD_WORKERS', 4),
         ]
     ]
