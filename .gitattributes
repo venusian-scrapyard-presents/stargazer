@@ -4,4 +4,8 @@
 *.php diff=php
 
 /.github export-ignore
-/.okf export-ignore
+/art/screenshots export-ignore
+/app/Theme/RavenTheme.php export-ignore
+/config/toolkits/raven.php export-ignore
+/composer.raven-linux.json export-ignore
+/composer.raven-mac.json export-ignore

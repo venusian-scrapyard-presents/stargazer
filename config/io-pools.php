@@ -19,8 +19,9 @@ return [
         'default' => env('IO_POOLS_PROMISE_ENGINE', 'guzzle'),
     ],
     'pool_workers' => [
+        // The app's workers are threads. A process of a Mac app is another icon in the Dock.
         'process' => [
-            'enabled' => true,
+            'enabled' => false,
             'max_workers' => env('IO_POOLS_PROCESS_WORKERS', 4),
         ],
         'threads' => [

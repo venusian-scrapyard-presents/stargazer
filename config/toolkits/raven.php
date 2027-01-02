@@ -34,7 +34,6 @@ return [
         'apod' => 'image',
         'earth' => ['file' => 'sidebar/earth.png'],
         'worlds' => ['file' => 'sidebar/worlds.png'],
-        'neo' => ['file' => 'sidebar/crosshair.png'],
         'library' => ['file' => 'sidebar/library.png'],
         'space-weather' => 'sun',
         'search' => 'search',

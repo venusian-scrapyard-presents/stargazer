@@ -12,7 +12,7 @@ return [
     |
     | Supported: "reverb", "pusher", "redis", "log", "null"
     |
-    | Ably is not supported — see the driver policy in .okf/known-gaps.md.
+    | Ably is not supported.
     |
     */
 

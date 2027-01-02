@@ -22,7 +22,6 @@ return [
     'apod' => null,
     'earth' => 'sidebar/earth.png',
     'worlds' => 'sidebar/worlds.png',
-    'neo' => 'sidebar/crosshair.png',
     'library' => 'sidebar/library.png',
     'space-weather' => null,
     'search' => null,

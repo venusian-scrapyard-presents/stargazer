@@ -13,7 +13,7 @@ return [
     | other UI elements where an application name needs to be displayed.
     |
     */
-    'name' => env('APP_NAME', 'Stargazer 0.12'),
+    'name' => env('APP_NAME', 'Stargazer'),
 
     /*
     |--------------------------------------------------------------------------
@@ -27,7 +27,7 @@ return [
     |
     */
 
-    'id' => env('APP_ID', 'com.venusian.app'),
+    'id' => env('APP_ID', 'com.venusian.stargazer'),
 
     /*
     |--------------------------------------------------------------------------

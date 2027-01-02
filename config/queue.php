@@ -30,8 +30,7 @@ return [
     | Drivers: "sync", "database", "redis", "deferred", "background",
     |          "failover", "null"
     |
-    | Beanstalkd and SQS are not supported — see the driver policy in
-    | .okf/known-gaps.md.
+    | Beanstalkd and SQS are not supported.
     |
     */
 

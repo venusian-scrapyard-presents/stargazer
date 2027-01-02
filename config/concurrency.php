@@ -17,7 +17,7 @@ return [
     |
     */
 
-    'default' => env('CONCURRENCY_DRIVER', 'process'),
+    'default' => env('CONCURRENCY_DRIVER', 'pool'),
 
     /*
     |--------------------------------------------------------------------------
@@ -34,7 +34,7 @@ return [
 
         'pool' => [
             'driver' => 'pool',
-            'pool' => env('CONCURRENCY_POOL', 'auto'),
+            'pool' => env('CONCURRENCY_POOL', 'thread'),
         ],
 
     ],

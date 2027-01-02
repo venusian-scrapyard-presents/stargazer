@@ -37,20 +37,20 @@ Stargazer works as soon as it opens, on NASA's shared `DEMO_KEY`. That key allow
 
 ## Run it from source
 
-You need PHP 8.4.27 or newer, or 8.5.12 or newer, with [Composer](https://getcomposer.org) and these extensions for your desktop:
+You need a **thread-safe (ZTS)** PHP, 8.4.27 or newer or 8.5.12 or newer, with `parallel` and [Composer](https://getcomposer.org). Stargazer does its heavy work and its larger drawings on threads. It also needs these extensions for your desktop:
 
 | Build | Extensions | Composer file |
 |---|---|---|
-| macOS, AppKit | `appkit` `avkit` `mindbrix` `cairo` `freetype` `gstreamer` `yuv` `kqueue` | `composer.json` |
-| Linux, GTK 4 | `gtk` `blend2d` `gstreamer` `yuv` `epoll` | `composer.gtk-linux.json` |
-| Linux, Qt 6 | `qt` `blend2d` `gstreamer` `yuv` `epoll` | `composer.qt-linux.json` |
+| macOS, AppKit | `appkit` `avkit` `mindbrix` `box3d` `posi` `kqueue` | `composer.json` |
+| Linux, GTK 4 | `gtk` `blend2d` `gstreamer` `box3d` `posi` `epoll` | `composer.gtk-linux.json` |
+| Linux, Qt 6 | `qt` `blend2d` `gstreamer` `box3d` `posi` `epoll` | `composer.qt-linux.json` |
 
 They come from [php-io-extensions](https://github.com/php-io-extensions):
 
-- **macOS:** from the [Homebrew tap](https://github.com/php-io-extensions/homebrew-tap), as in `brew install php-io-extensions/tap/php8.4-appkit`. `mindbrix` installs with [PIE](https://github.com/php/pie): `pie install php-io-extensions/mindbrix`.
-- **Debian and Ubuntu:** from the [APT repository](https://github.com/php-io-extensions/apt), as in `sudo apt install php8.4-gtk`.
+- **macOS:** from the [Homebrew tap](https://github.com/php-io-extensions/homebrew-tap), as in `brew install php-io-extensions/tap/php8.4-zts-appkit`. `mindbrix` installs with [PIE](https://github.com/php/pie): `pie install php-io-extensions/mindbrix`.
+- **Debian and Ubuntu:** from the [APT repository](https://github.com/php-io-extensions/apt), as in `sudo apt install php8.4-zts-gtk`, which has a thread-safe PHP too.
 
-Install them for the same PHP that will run the app. PHP's own `curl`, `mbstring`, `openssl` and `pdo_sqlite` are needed too.
+Install them for the same PHP that will run the app. PHP's own `curl`, `mbstring`, `openssl`, `pdo_sqlite` and `posix` are needed too.
 
 ### macOS
 

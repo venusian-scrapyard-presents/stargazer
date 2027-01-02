@@ -21,7 +21,7 @@ it('gives the offline page, which knows the way back, for a page that needs NASA
     $given = $this->app->open($route);
 
     expect($given->view)->toBe('views.offline.index')->and($given->props['route'])->toBe($route);
-})->with(['/', '/apod', '/neo', '/search', '/space-weather', '/earth']);
+})->with(['/', '/apod', '/search', '/space-weather', '/earth']);
 
 it('opens what is on disk with no connection', function (string $route, string $view) {
     ($this->connected)(false);

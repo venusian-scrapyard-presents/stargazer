@@ -13,3 +13,5 @@
 /vendor
 Thumbs.db
 /storage/cache/sharp
+/build
+/dist

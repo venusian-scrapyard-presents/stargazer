@@ -34,7 +34,6 @@ return [
         'apod' => 'photo.on.rectangle',
         'earth' => 'globe.americas',
         'worlds' => 'smallcircle.filled.circle',
-        'neo' => 'scope',
         'library' => 'books.vertical',
         'space-weather' => 'sun.max',
         'search' => 'magnifyingglass',

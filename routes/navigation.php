@@ -7,7 +7,6 @@ use Surface\Toolkits\Navigation\ToolkitPageRoute as Route;
 Route::middleware([EnsureOnline::class])->group(function (): void {
     Route::get('/', [App\Main\Controllers\HomeController::class, 'index']);
     Route::get('/apod', [App\Main\Controllers\ApodController::class, 'index']);
-    Route::get('/neo', [App\Main\Controllers\NearEarthObjectsController::class, 'index']);
     Route::get('/search', [App\Main\Controllers\SearchController::class, 'index']);
     Route::get('/space-weather', [App\Main\Controllers\SpaceWeatherController::class, 'index']);
     Route::get('/earth', [App\Main\Controllers\EarthController::class, 'index']);

@@ -1,0 +1,30 @@
+{
+    "$schema": "https://raw.githubusercontent.com/VenusianPHP/build/main/schema/build.schema.json",
+    "entry": "stargazer",
+    "id": "com.venusian.stargazer.qt",
+    "name": "Stargazer Qt",
+    "version": "0.12.0",
+    "icon": "art/icon.png",
+    "summary": "See what NASA sees today",
+    "description": "The Astronomy Picture of the Day, the weather coming off the Sun, natural events on Earth, and the light of stars that may have planets nobody has confirmed yet.\n\nStargazer uses NASA's public data. It is not affiliated with NASA or endorsed by it.",
+    "author": "Angel Gonzalez <angel@projectsaturnstudios.com>",
+    "homepage": "https://projectsaturnstudios.com/stargazer",
+    "license": "GPL-3.0-only",
+    "category": "Education",
+    "zts": true,
+    "extensions": [
+        "pecl/parallel"
+    ],
+    "targets": [
+        "linux-x86_64"
+    ],
+    "env": {
+        "APP_ENV": "production",
+        "LOG_LEVEL": "warning",
+        "UI_TOOLKITS_DEFAULT_LIBRARY": "qt",
+        "DEFAULT_WINDOWING_ENGINE": "qt",
+        "DEFAULT_PAINTING_ENGINE": "blend2d",
+        "DEFAULT_IMAGES_ENGINE": "blend2d",
+        "MEDIA_PLAYER": "gstreamer"
+    }
+}

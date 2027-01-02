@@ -22,10 +22,10 @@ use Voyager\Contracts\IOPools\LoopResources\Timer;
  * on before it uncovers the drawing, or lays itself out without one.
  *
  * A small drawing is painted on the event loop, in the app's own process: making its painter takes
- * no time. One that moves with the pointer, or is large, is painted by a process of its own ($aside):
+ * no time. One that moves with the pointer, or is large, is painted by a thread of its own ($aside):
  * even an empty picture as wide as a page takes half a frame to paint, and the window must not wait
- * for it. That process takes a moment to start, which a view covers (onSettled()); nothing waits on
- * it. A painting library that cannot leave the app's process paints on the loop after all.
+ * for it. That thread takes a moment to start, which a view covers (onSettled()); nothing waits on
+ * it. The painting library has to be one that may leave the main thread.
  * The painter of a name is made once and kept for the app's life; a sheet whose canvas has
  * gone stops by itself and leaves the painter for the next sheet of that name.
  */
@@ -71,7 +71,7 @@ final class Sheet
 
     /**
      * @param string $name the painter's name, one for each place a drawing is shown: "space-weather.map"
-     * @param bool $aside painted by another process, so a frame costs the window next to nothing
+     * @param bool $aside painted by a thread, so a frame costs the window next to nothing
      */
     public function __construct(private readonly string $name, private readonly bool $aside = false)
     {
@@ -238,7 +238,8 @@ final class Sheet
 
     private static function painter(string $name, bool $aside): ?RoutedPainter
     {
-        return Painting::painter($name, $aside ? PaintingRoute::PROCESS : PaintingRoute::INLINE);
+        // Away from the window is a thread: a process of a Mac app is another icon in the Dock.
+        return Painting::painter($name, $aside ? PaintingRoute::THREAD : PaintingRoute::INLINE);
     }
 
     /** Thirty times a second: draws when the picture changed or the canvas has another size. */

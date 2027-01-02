@@ -17,18 +17,23 @@ jobs:
         include:
           - target: macos-arm64
             toolkit: appkit
+            build: macos
             runner: macos-15
           - target: linux-arm64
             toolkit: gtk
+            build: gtk-linux
             runner: ubuntu-24.04-arm
           - target: linux-x86_64
             toolkit: gtk
+            build: gtk-linux
             runner: ubuntu-24.04
           - target: linux-arm64
             toolkit: qt
+            build: qt-linux
             runner: ubuntu-24.04-arm
           - target: linux-x86_64
             toolkit: qt
+            build: qt-linux
             runner: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -36,13 +41,15 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: pdo_sqlite, zip, phar
+          extensions: parallel, pdo_sqlite, zip, phar
           tools: composer
           coverage: none
+        env:
+          phpts: ts
 
       - name: Install venusian and venusian/build
         run: |
-          composer global require --no-interaction --no-progress venusian/installer:^0.10.3 venusian/build:^0.10.9
+          composer global require --no-interaction --no-progress venusian/installer:^0.12 venusian/build:^0.12
           composer global config bin-dir --absolute --quiet >> "$GITHUB_PATH"
 
       - name: Install macOS build tools
@@ -99,14 +106,12 @@ jobs:
           jq -n --arg sign "$identity" '{macos: {sign: $sign, notary_profile: "venusian"}}' > ~/.venusian/build/config.json
 
       - name: Build
-        run: .github/build-release.sh "${{ matrix.target }}" "${GITHUB_REF_NAME#v}" "${{ github.run_number }}" "${{ matrix.toolkit }}"
+        run: .github/build-release.sh "${{ matrix.build }}"
 
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target }}-${{ matrix.toolkit }}
-          path: |
-            build/*.dmg
-            build/*.deb
+          path: dist/*
           if-no-files-found: error
 
   verify:
